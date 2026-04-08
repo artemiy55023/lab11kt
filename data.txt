@@ -1,0 +1,26 @@
+5
+1
+Petrenko Ivan Oleksandrovych
+Kyivska St 123, Kyiv
+1234567890123456
+123456789012345678
+2
+Melnik Marija Sergijivna
+Lvivska St 45, Lviv
+2345678901234567
+234567890123456789
+4
+Bondarenko Olena Ivanivna
+Kharkivska St 89, Kharkiv
+4567890123456789
+456789012345678901
+5
+Savchenko Andriy Mikhail
+Dniprova St 23, Dnipro
+5678901234567890
+567890123456789012
+3
+Oleksandr Kovalechuk Petrovych
+Odesska St 67, Odessa
+3456789012345678
+345678901234567890
