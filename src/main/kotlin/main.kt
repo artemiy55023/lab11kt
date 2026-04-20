@@ -1,27 +1,18 @@
 import java.io.File
-import kotlin.math.pow
 
 
-data class Customer (
-    val id: Long,
-    val name: String,
-    val surname: String,
-    val middleName: String,
-    val address: String,
-    val creditCardNumber: Long,
-    val bankAccountNumber: Long
-)
+
 
 
 fun main() {
     val filename = "data.txt"
     val file = File(filename)
-    val customers = mutableListOf<Customer>()
+    var customers =LinkList()
     if (!file.exists()) {
         file.createNewFile()
         println("Error: Could not open file $filename for reading. The file was created.")
     }else{
-        customers.addAll(readCustomersFromFile(filename))
+        customers = readCustomersFromFile(filename)
     }
 
     while (true) {
@@ -29,36 +20,74 @@ fun main() {
         println("1 - Добавить запись")
         println("2 - Удалить запись по id")
         println("3 - Вывести все данные")
-        println("4 - Список покупок в алфавитном порядке")
-        println("5 - Список покупцев, у которых номер кредитной карты находится в заданом интервале.")
-        println("6 - Список покупателей, у которых номер банковского счета заканчивается на вказаную цифру.")
-        println("7 - Закончить работу")
+        println("4 - Список покупателей с определенным именем")
+        println("5 - Список покупателей, у которых номер кредитной карты находится в определенном диапазоне")
+        println("6 - Список покупателей, адрес которых содержит определенную последовательность букв (например, имя города)")
+        println("7 - Список покупателей, у которых номер банковского счета заканчивается на определенную цифру")
+        println("8 - Полная информация о клиенте по его id")
+        println("9 - Закончить работу")
+
         val userChoice = readln().toInt()
 
         when (userChoice) {
             1 -> customers.add(readCustomerFromTerminal())
             2 -> {
                 println("Введите id:")
-                customers.removeAt(readln().toInt())
+                customers.remove(readln().toLong())
             }
-            3 -> printCustomers(customers)
-            4 ->printCustomers(customers.sortedBy { it.surname })
+            3 -> customers.print()
+
+            4 -> {
+            println("Введите имя покупателя:")
+            val name = readln()
+            val customersByName = customers.filterByName(name)
+            println("Покупатели с именем $name:")
+            customersByName.print()
+            }
             5 -> {
                 println("Введите минимум:")
                 val minCCN = readln().toLong()
                 println("Введите максимум:")
                 val maxCCN = readln().toLong()
-                printCustomers(customers.filter { it.creditCardNumber in minCCN..maxCCN })
+                val customersInCreditCardRange = customers.filterByCCNRange(minCCN,maxCCN)
+                println("Покупатели с номером кредитной карты в диапазоне $minCCN-$maxCCN:")
+                customersInCreditCardRange.print()
             }
             6 -> {
-                println("Последняя цифра:")
-                val accountEnding = readln().toLong()
-                printCustomers(customers.filter { (it.bankAccountNumber % 10 == accountEnding) })
+                println("Введите последовательность:")
+                val sequence = readln()
+                val customersByAddress = customers.filterByAddresSequence(sequence)
+                println("Покупатели с адресом, содержащим $sequence:")
+                customersByAddress.print()
             }
-            7-> {
+            7 -> {
+                println("Введите цифру:")
+                val digit = readln().toLong()
+                val customersByBankAccountEnd = customers.filterByBANLastDigit(digit)
+                println("Покупатели с номером банковского счета, заканчивающимся на $digit:")
+                customersByBankAccountEnd.print()
+            }
+            8 -> {
+                println("Введите id:")
+                val customerId = readln().toLong()
+                val customer = customers.findById(customerId)
+                if (customer != null) {
+                    println("--- Полная информация о клиенте с id $customerId: ---")
+                    println("ID: ${customer.id}")
+                    println("Фамилия, имя, отчество: ${customer.surname} ${customer.name} ${customer.middleName}")
+                    println("Адрес: ${customer.address}")
+                    println("Номер кредитной карты: ${customer.creditCardNumber}")
+                    println("Номер банковского счета: ${customer.bankAccountNumber}")
+                } else {
+                    println("Клиент с указанным id не найден")
+                }
+            }
+            9->{
                 writeCustomersToFile(customers,filename)
                 return
             }
+
+
 
         }
     }
@@ -100,8 +129,8 @@ fun printCustomers(customers: List<Customer>) {
     println("----------------------------------------")
 }
 
-fun readCustomersFromFile(filename: String): MutableList<Customer> {
-    val customers = mutableListOf<Customer>()
+fun readCustomersFromFile(filename: String): LinkList {
+    val customers = LinkList()
     val lines = File(filename).readLines()
     val n = lines[0].toInt()
     for (i in 0..<n) {
@@ -120,10 +149,12 @@ fun readCustomersFromFile(filename: String): MutableList<Customer> {
     return customers
 }
 
-fun writeCustomersToFile(customers: List<Customer>, filename: String) {
+fun writeCustomersToFile(customers: LinkList, filename: String) {
+    val customersList = customers.toList()
+
     File(filename).printWriter().use { out ->
-        out.println(customers.size)
-        customers.forEach { c ->
+        out.println(customers.getSize())
+        customersList.forEach { c ->
             out.println(c.id)
             out.println("${c.surname} ${c.name} ${c.middleName}")
             out.println(c.address)
